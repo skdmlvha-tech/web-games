@@ -14,7 +14,19 @@ web-games/
 └─ README.md                   이 문서
 ```
 
-전체 용량은 약 **200KB** 수준입니다(이미지 2장 포함). 빌드 과정이 없습니다.
+전체 용량은 약 **640KB** 수준입니다(스크린샷 2장 포함, 이 중 520KB가 이미지). 빌드 과정이 없습니다.
+
+---
+
+## 0. 배포 완료 — 라이브 주소 (2026-12-17)
+
+**GitHub Pages로 배포 중**입니다(저장소 `skdmlvha-tech/web-games`, `main` / `/ (root)` → 자동 배포).
+
+- 포털: https://skdmlvha-tech.github.io/web-games/
+- 물리 알까기: https://skdmlvha-tech.github.io/web-games/alggagi/
+- 헥사 테트리스: https://skdmlvha-tech.github.io/web-games/hex-tetris/
+
+`main`에 푸시하면 1분 안에 자동 반영됩니다. 아래 2번은 저장소를 새로 만들거나 옮길 때를 위한 절차입니다.
 
 ---
 
@@ -33,7 +45,7 @@ python3 -m http.server 8000
 
 ## 2. GitHub Pages 무료 배포 (권장, 비용 0원)
 
-### 2-1. 새 공개 저장소 만들기
+### 2-1. 새 공개 저장소 만들기 (이미 완료됨)
 1. GitHub에서 **New repository** → 이름 `web-games` → **Public** → Create.
 2. README·gitignore·license는 추가하지 않아도 됩니다(이 폴더에 이미 README가 있음).
 
