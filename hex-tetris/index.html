@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>헥사 테트리스 — 육각 벌집 블록 퍼즐</title>
-<meta name="description" content="육각형 벌집 격자에서 3방향 축으로 5칸을 잇는 신개념 테트리스. 홀드·고스트·연쇄 콤보 지원.">
+<title>칼퇴 헥사 — 직장인 육각 퍼즐 (헥사 테트리스)</title>
+<meta name="description" content="육각형 벌집 격자에서 3방향 축으로 5칸을 잇는 테트리스. 칼퇴 모드에서는 직급(인턴→칼퇴요정)과 퇴근 게이지, B 키·엑셀 버튼으로 사장님 몰래 실적표 위장까지.">
 <meta name="theme-color" content="#05060e">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 4l24 14v28L32 60 8 46V18z' fill='none' stroke='%2322e6ff' stroke-width='4'/%3E%3C/svg%3E">
 <style>
@@ -32,7 +32,7 @@
 
   .top{display:flex;align-items:center;gap:8px}
   .brand{display:flex;align-items:baseline;gap:8px;min-width:0}
-  .brand h1{margin:0;font-size:16px;font-weight:900;letter-spacing:.16em;
+  .brand h1{margin:0;font-size:16px;font-weight:900;letter-spacing:.16em;white-space:nowrap;
     background:linear-gradient(90deg,#22e6ff,#9d7bff 55%,#ff4fd8);
     -webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 12px rgba(34,230,255,.35))}
   .brand span{font-size:9px;letter-spacing:.22em;color:#4d6183;font-weight:800;white-space:nowrap}
@@ -132,14 +132,89 @@
     background:rgba(16,24,44,.97);border:1px solid rgba(34,230,255,.4);color:#dff6ff;font-size:12px;font-weight:800;
     padding:10px 18px;border-radius:99px;transition:.25s;z-index:60;box-shadow:0 0 30px -8px rgba(34,230,255,.7)}
   .toast.on{opacity:1;transform:translate(-50%,0)}
+
+  /* ══ 테마 토글 ══ */
+  .themebtn{display:flex;align-items:center;gap:5px;height:34px;padding:0 10px;border-radius:10px;
+    border:1px solid var(--line);background:rgba(120,190,255,.06);color:#bcd6f5;font-family:inherit;
+    font-weight:800;font-size:11px;letter-spacing:.02em;cursor:pointer;white-space:nowrap;transition:.15s}
+  .themebtn .ic{font-size:13px;line-height:1}
+  .themebtn:hover{background:rgba(255,182,72,.16);border-color:rgba(255,182,72,.5);color:#ffe6bd}
+  .themebtn:active{transform:scale(.96)}
+  .iconbtn.bossbtn{display:none;font-size:13px}
+  body.office .iconbtn.bossbtn{display:grid}
+  body.office .iconbtn.bossbtn.on{background:rgba(255,182,72,.3);border-color:rgba(255,182,72,.85);color:#fff}
+  body.office .brand h1{background:linear-gradient(90deg,#ffd9a0,#ffb648 60%,#ffe9b8);
+    -webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 0 12px rgba(255,182,72,.4))}
+  @media (max-width:640px){ .brand span{display:none} }
+  @media (max-width:480px){ .themebtn .tx{display:none} .themebtn{padding:0 8px} }
+
+  /* ══ 퇴근 게이지(칼퇴 모드) ══ */
+  .gauge{display:none;position:relative;height:15px;border-radius:8px;border:1px solid rgba(255,182,72,.32);
+    background:rgba(255,182,72,.08);overflow:hidden}
+  body.office .gauge{display:block}
+  .gauge i{position:absolute;left:0;top:0;bottom:0;width:0%;border-radius:8px;
+    background:linear-gradient(90deg,#e08a1e,#ffc766);transition:width .35s ease}
+  .gauge span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    font-size:8.5px;letter-spacing:.1em;font-weight:900;color:#ffe9c6;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+
+  /* ══ 직장인 멘트 팝업 ══ */
+  .ment{position:absolute;left:50%;top:12px;transform:translate(-50%,-14px) scale(.92);opacity:0;
+    pointer-events:none;padding:7px 14px;border-radius:12px;z-index:6;text-align:center;
+    background:linear-gradient(180deg,rgba(255,240,214,.98),rgba(255,203,124,.98));
+    color:#2b1a03;box-shadow:0 12px 26px -12px #000, inset 0 1px 0 rgba(255,255,255,.7);
+    transition:opacity .16s, transform .16s;max-width:92%}
+  .ment.on{opacity:1;transform:translate(-50%,0) scale(1)}
+  .ment b{display:block;font-size:13.5px;font-weight:900;letter-spacing:.01em;white-space:nowrap}
+  .ment small{display:block;font-size:8.5px;font-weight:900;color:#7a5520;letter-spacing:.12em;margin-top:2px}
+
+  /* ══ 보스 키: 엑셀 위장 ══ */
+  .boss{position:fixed;inset:0;z-index:100;display:none;flex-direction:column;background:#f6f6f6;color:#222;
+    font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;
+    font-size:9px;line-height:1.25;overflow:hidden;text-align:left}
+  .boss.on{display:flex}
+  @media (min-width:700px){ .boss{font-size:10.5px} }
+  .xl-top{display:flex;align-items:center;gap:5px;padding:4px 6px;background:#1e7145;color:#fff;font-weight:700;flex:0 0 auto}
+  .xl-top .dot{width:7px;height:7px;border-radius:2px;background:#8fd39a;flex:0 0 auto}
+  .xl-top .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .xl-tabs{display:flex;background:#f1f1f1;border-bottom:1px solid #d4d4d4;color:#444;flex:0 0 auto;overflow:hidden}
+  .xl-tabs span{padding:3px 5px;white-space:nowrap;border-right:1px solid #e4e4e4}
+  .xl-tabs span.on{background:#fff;font-weight:800;color:#1e7145;box-shadow:inset 0 -2px 0 #1e7145}
+  .xl-fx{display:flex;align-items:center;gap:4px;padding:2px 5px;background:#fff;border-bottom:1px solid #d4d4d4;color:#444;flex:0 0 auto}
+  .xl-fx .ref{min-width:28px;font-weight:800;color:#1a1a1a}
+  .xl-fx .fx{color:#9a9a9a;font-style:italic;font-family:Georgia,serif}
+  .xl-fx .f{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#1a4d7a}
+  .xl-sheet{flex:1;overflow:hidden;background:#fff}
+  table.xl-tbl{border-collapse:collapse;width:100%;table-layout:fixed}
+  .xl-tbl th,.xl-tbl td{border:1px solid #dadada;padding:1.5px 3px;height:15px;overflow:hidden;white-space:nowrap}
+  .xl-tbl th{background:#efefef;color:#5a5a5a;font-weight:700;font-size:.86em;text-align:center}
+  .xl-tbl td.rn{background:#efefef;color:#7a7a7a;text-align:center;font-size:.82em;width:15px;padding:1px}
+  .xl-tbl td.n{text-align:right;font-variant-numeric:tabular-nums;color:#1a1a1a}
+  .xl-tbl td.c{text-align:center;color:#1a1a1a}
+  .xl-tbl td.t{text-align:left;color:#1a1a1a}
+  .xl-tbl tr.ttl td{background:#fff;font-weight:900;color:#14432c;font-size:1.06em;border-bottom:1px solid #cfcfcf}
+  .xl-tbl tr.hdr td{background:#eaf1ec;font-weight:800;color:#133a26}
+  .xl-tbl tr.sum td{background:#fff4d6;font-weight:800}
+  .xl-tbl tr.note td{background:#fff;color:#8a8a8a;font-size:.86em;border-top:0}
+  .xl-tbl td.sel{outline:2px solid #1e7145;outline-offset:-2px;background:#e9f4ec}
+  .xl-tbl td.neg{color:#c0392b}
+  .xl-foot{display:flex;align-items:center;background:#f1f1f1;border-top:1px solid #d4d4d4;color:#555;flex:0 0 auto}
+  .xl-foot .tab{padding:3px 6px;border-right:1px solid #ddd}
+  .xl-foot .tab.on{background:#fff;font-weight:800;color:#1e7145;box-shadow:inset 0 2px 0 #1e7145}
+  .xl-foot .sp{flex:1}
+  .xl-foot .st{padding:0 5px;color:#8a8a8a;font-size:.9em}
+  .xl-foot .back{margin:0;padding:2px 8px;color:#6f6f6f;font-size:.92em;border:0;border-left:1px solid #ddd;
+    background:transparent;font-family:inherit;cursor:pointer}
+  .xl-foot .back:hover{background:#e6e6e6;color:#1e7145}
 </style>
 </head>
 <body>
 <div class="app">
 
   <div class="top">
-    <div class="brand"><h1>HEXA</h1><span>HONEYCOMB TETRIS</span></div>
+    <div class="brand"><h1 id="brandTitle">HEXA</h1><span id="brandSub">HONEYCOMB TETRIS</span></div>
     <div class="sp"></div>
+    <button class="iconbtn bossbtn" id="btnBoss" aria-label="엑셀 위장" title="엑셀 위장 (B)">📊</button>
+    <button class="themebtn" id="btnTheme" aria-label="테마 바꾸기"><span class="ic">💼</span><span class="tx">칼퇴 모드</span></button>
     <button class="iconbtn" id="btnSound" aria-label="소리">🔊</button>
     <button class="iconbtn" id="btnHelp" aria-label="도움말">?</button>
     <button class="iconbtn" id="btnPause" aria-label="일시정지">❚❚</button>
@@ -149,10 +224,11 @@
   <div class="ad-slot top" data-ad-slot="top" aria-hidden="true"></div>
 
   <div class="hud">
-    <div class="stat"><span>SCORE</span><b id="hScore">0</b></div>
-    <div class="stat"><span>LEVEL</span><b id="hLevel">1</b></div>
-    <div class="stat combo"><span>COMBO</span><b id="hCombo">×1</b></div>
+    <div class="stat"><span id="hScoreL">SCORE</span><b id="hScore">0</b></div>
+    <div class="stat"><span id="hLevelL">LEVEL</span><b id="hLevel">1</b></div>
+    <div class="stat combo"><span id="hComboL">COMBO</span><b id="hCombo">×1</b></div>
   </div>
+  <div class="gauge" id="gauge"><i id="gaugeFill"></i><span id="gaugeTxt">퇴근 게이지</span></div>
 
   <div class="strip">
     <div class="box hold" id="holdBox"><em>HOLD</em><canvas id="cvHold" width="92" height="92"></canvas></div>
@@ -163,16 +239,18 @@
 
   <div class="wrap" id="wrap">
     <canvas id="cv" aria-label="육각 테트리스 게임판"></canvas>
+    <div class="ment" id="ment"><b id="mentMain">보고서 순삭!</b><small id="mentSub">CALM DOWN, CLOCK OUT</small></div>
 
     <div class="ov on" id="ovMenu">
       <div class="grow"></div>
-      <div class="kicker">HEXAGON · 3 AXIS</div>
-      <h2>헥사 테트리스</h2>
-      <p>사각 격자가 아닌 <b style="color:#a3ff4f">육각 벌집</b> 위에서<br>
+      <div class="kicker" id="menuKicker">HEXAGON · 3 AXIS</div>
+      <h2 id="menuTitle">헥사 테트리스</h2>
+      <p id="menuDesc">사각 격자가 아닌 <b style="color:#a3ff4f">육각 벌집</b> 위에서<br>
          세 방향 중 <b style="color:#22e6ff">5칸 이상</b>을 이으면 터집니다.</p>
       <div class="rules">
         <div class="axis"><span>↘ 아래대각</span><span>↗ 위대각</span><span>↓ 세로</span></div>
         <div>터진 뒤 위쪽 블록이 <b>아래로 정리</b>되며 연쇄 콤보가 터질 수 있어요.</div>
+        <div id="menuTip" style="color:#c9a06a;font-weight:800"></div>
       </div>
       <div class="col">
         <button class="btn primary" id="btnStart">게임 시작</button>
@@ -192,7 +270,8 @@
         <div><b>홀드</b> — <kbd>C</kbd> 현재 조각을 보관/교체 (조각당 1회).</div>
         <div><b>클리어</b> — 세 축(↘ · ↗ · ↓) 중 한 줄로 <b>5칸 이상</b> 이어지면 그 칸들이 터집니다.</div>
         <div><b>콤보</b> — 터진 뒤 정리되면서 또 터지면 배수 상승. 한 번에 여러 줄도 보너스.</div>
-        <div>바닥부터 쌓여 <b>맨 위를 막으면</b> 게임 오버. 레벨이 오르면 낙하가 빨라집니다.</div>
+        <div id="helpLast">바닥부터 쌓여 <b>맨 위를 막으면</b> 게임 오버. 레벨이 오르면 낙하가 빨라집니다.</div>
+        <div id="helpBoss" style="display:none"><b>보스 키</b> — <kbd>B</kbd> 또는 상단 <b>📊</b> 버튼을 누르면 순식간에 <b>엑셀 실적표</b>로 위장(일시정지). 다시 누르면 게임 복귀.</div>
       </div>
       <div class="col"><button class="btn primary" id="btnHelpClose">닫기</button></div>
       <div class="grow"></div>
@@ -215,9 +294,9 @@
       <h2 id="overTitle">게임 오버</h2>
       <p id="overSub">다시 도전해 보세요</p>
       <div class="res-stats">
-        <div><span>SCORE</span><b id="rScore">0</b></div>
-        <div><span>LEVEL</span><b id="rLevel">1</b></div>
-        <div><span>BEST</span><b id="rBest">0</b></div>
+        <div><span id="rScoreL">SCORE</span><b id="rScore">0</b></div>
+        <div><span id="rLevelL">LEVEL</span><b id="rLevel">1</b></div>
+        <div><span id="rBestL">BEST</span><b id="rBest">0</b></div>
       </div>
       <div class="col">
         <button class="btn primary" id="btnRetry">다시 하기</button>
@@ -228,6 +307,56 @@
         <button class="btn ghost small" id="btnHome">메뉴로</button>
       </div>
       <div class="grow"></div>
+    </div>
+
+    <!-- 보스 키: 사장님 몰래 보는 엑셀 위장 화면 (B / 📊) -->
+    <div class="boss" id="boss" aria-hidden="true">
+      <div class="xl-top">
+        <span class="dot"></span>
+        <span class="nm">2026_Q4_매출실적_최종_v3.xlsx</span>
+        <span>— □ ✕</span>
+      </div>
+      <div class="xl-tabs">
+        <span>파일</span><span class="on">홈</span><span>삽입</span><span>페이지 레이아웃</span>
+        <span>수식</span><span>데이터</span><span>검토</span><span>보기</span>
+      </div>
+      <div class="xl-fx"><span class="ref">E8</span><span class="fx">fx</span><span class="f">=SUM(B8:D8)</span></div>
+      <div class="xl-sheet" id="bossSheet">
+        <table class="xl-tbl" id="bossTbl">
+          <colgroup>
+            <col style="width:15px"><col style="width:21%"><col style="width:12.5%"><col style="width:12.5%">
+            <col style="width:12.5%"><col style="width:14%"><col style="width:12.5%"><col style="width:15%">
+          </colgroup>
+          <thead>
+            <tr><th class="rn"></th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th><th>F</th><th>G</th></tr>
+          </thead>
+          <tbody>
+            <tr class="ttl"><td class="rn">1</td><td colspan="7">2026년 4분기 매출 실적표 (단위: 천원)</td></tr>
+            <tr class="hdr"><td class="rn">2</td><td class="t">구분</td><td class="c">10월</td><td class="c">11월</td><td class="c">12월</td><td class="c">4Q 합계</td><td class="c">목표</td><td class="c">달성률</td></tr>
+            <tr><td class="rn">3</td><td class="t">국내영업</td><td class="n">12,480</td><td class="n">13,120</td><td class="n">14,060</td><td class="n">39,660</td><td class="n">42,000</td><td class="c">94.4%</td></tr>
+            <tr><td class="rn">4</td><td class="t">해외영업</td><td class="n">8,250</td><td class="n">9,010</td><td class="n">9,880</td><td class="n">27,140</td><td class="n">26,000</td><td class="c">104.4%</td></tr>
+            <tr><td class="rn">5</td><td class="t">온라인몰</td><td class="n">4,120</td><td class="n">5,340</td><td class="n">7,980</td><td class="n">17,440</td><td class="n">15,000</td><td class="c">116.3%</td></tr>
+            <tr><td class="rn">6</td><td class="t">B2B</td><td class="n">6,800</td><td class="n">6,150</td><td class="n">7,240</td><td class="n">20,190</td><td class="n">21,000</td><td class="c">96.1%</td></tr>
+            <tr><td class="rn">7</td><td class="t">유지보수</td><td class="n">1,980</td><td class="n">2,010</td><td class="n">2,140</td><td class="n">6,130</td><td class="n">6,000</td><td class="c">102.2%</td></tr>
+            <tr class="sum"><td class="rn">8</td><td class="t">합계</td><td class="n">33,630</td><td class="n">35,630</td><td class="n">41,300</td><td class="n sel">110,560</td><td class="n">110,000</td><td class="c">100.5%</td></tr>
+            <tr><td class="rn">9</td><td class="t">전년동기</td><td class="n">31,200</td><td class="n">33,050</td><td class="n">37,400</td><td class="n">101,650</td><td class="n">105,000</td><td class="c">96.8%</td></tr>
+            <tr><td class="rn">10</td><td class="t">증감률</td><td class="c">7.8%</td><td class="c">7.8%</td><td class="c">10.4%</td><td class="c">8.8%</td><td class="c">4.8%</td><td class="c">100.5%</td></tr>
+            <tr class="note"><td class="rn">11</td><td colspan="7">※ 12월은 12/16 마감 기준 잠정치 (확정 전)</td></tr>
+            <tr class="note"><td class="rn">12</td><td colspan="7">※ 반영 환율: 1,342.50원 / USD · 영업기획팀 집계</td></tr>
+            <tr><td class="rn">13</td><td class="t">예산 잔여</td><td class="n">—</td><td class="n">—</td><td class="n">3,120</td><td class="n">3,120</td><td class="n">5,000</td><td class="c neg">62.4%</td></tr>
+            <tr><td class="rn">14</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr><td class="rn">15</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr><td class="rn">16</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr><td class="rn">17</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr><td class="rn">18</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="xl-foot">
+        <span class="tab on">요약</span><span class="tab">매출상세</span><span class="tab">원가</span><span class="tab">4Q계획</span>
+        <span class="sp"></span><span class="st">준비</span>
+        <button class="back" id="btnBossBack" type="button" title="게임으로 복귀 (B)">B · 복귀</button>
+      </div>
     </div>
   </div>
 
@@ -265,6 +394,16 @@ const store={
   set(k,v){ try{localStorage.setItem("hexa."+k, JSON.stringify(v));}catch(e){} }
 };
 function buzz(ms){ try{ if(navigator.vibrate) navigator.vibrate(ms);}catch(e){} }
+
+/* ══ 테마: 칼퇴 모드(office) / 네온 아케이드(neon) ══ */
+let THEME = store.get("theme","office")==="neon" ? "neon" : "office";
+const isOffice = () => THEME==="office";
+const RANKS = [
+  { n:"인턴", e:"🥤" }, { n:"사원", e:"🪪" }, { n:"대리", e:"📎" }, { n:"과장", e:"📊" }, { n:"칼퇴요정", e:"🧚" }
+];
+const rankOf = lv => RANKS[clamp(lv-1, 0, RANKS.length-1)];
+const OFFICE_MENT = ["보고서 순삭!","회의 캔슬!","결재 완료!","야근 크리티컬!","점심시간 연장!"];
+let bossOn = false, titleBefore = document.title;
 
 /* ══════════════════════════════════════════════
    1. 사운드 (Web Audio 합성)
@@ -602,9 +741,32 @@ function startClear(runs, cascade){
     burst(p.x,p.y,COLORS[cidx]||"#22e6ff");
   }
   const cx=cellXY(4, 3);
-  const label = runs.length>1 ? `${runs.length}줄 동시 클리어!` : (cascade>1? `콤보 ×${cascade}!` : "클리어!");
-  addFloat(cx.x, cellXY(4,4).y, label, cascade>1?"#ffb648":(runs.length>1?"#a3ff4f":"#22e6ff"));
+  const label = clearLabel(runs.length, cascade);
+  addFloat(cx.x, cellXY(4,4).y, isOffice()? `+${gained.toLocaleString()}` : label,
+           isOffice()? "#ffd08a" : (cascade>1?"#ffb648":(runs.length>1?"#a3ff4f":"#22e6ff")));
+  if(isOffice()){
+    const rest = G.level>=RANKS.length ? "퇴근 준비 완료" : `${rankOf(G.level+1).n}까지 ${5-(G.lines%5)}줄`;
+    showMent(label, rest);
+  }
   syncHUD();
+}
+
+/* 줄 클리어 문구 — 칼퇴 모드에서는 직장인 멘트 */
+function clearLabel(runs, cascade){
+  if(!isOffice()) return runs>1 ? `${runs}줄 동시 클리어!` : (cascade>1? `콤보 ×${cascade}!` : "클리어!");
+  if(cascade>=3) return "월급루팡 성공!";
+  if(cascade===2) return "칼퇴 콤보 ×2!";
+  if(runs>1) return "회의 캔슬!";
+  return OFFICE_MENT[Math.floor(Math.random()*OFFICE_MENT.length)];
+}
+let mentTimer=null;
+function showMent(main, sub){
+  const el=$("#ment"); if(!el) return;
+  $("#mentMain").textContent=main;
+  $("#mentSub").textContent=sub||"";
+  el.classList.add("on");
+  clearTimeout(mentTimer);
+  mentTimer=setTimeout(()=>el.classList.remove("on"), 1450);
 }
 
 function finishClear(){
@@ -647,11 +809,15 @@ function gameOver(){
   SFX.over(); buzz([40,60,120]);
   const isBest=G.score>G.best;
   if(isBest){ G.best=G.score; store.set("best",G.best); }
-  $("#overKicker").textContent = isBest ? "NEW RECORD" : "GAME OVER";
-  $("#overTitle").textContent = isBest ? "최고 기록!" : "게임 오버";
-  $("#overSub").textContent = isBest ? "자기 기록을 넘었어요" : "한 번 더 도전해 보세요";
+  const off=isOffice(), rk=rankOf(G.level);
+  $("#overKicker").textContent = isBest ? "NEW RECORD" : (off?"OVERTIME":"GAME OVER");
+  $("#overTitle").textContent = isBest ? (off?"칼퇴 기록!":"최고 기록!") : (off?"야근 확정":"게임 오버");
+  $("#overSub").textContent = off
+    ? (isBest ? `이번 분기 최고 실적! · ${rk.n}에서 마감` : `오늘 칼퇴 실패 · ${rk.n}에서 퇴근`)
+    : (isBest ? "자기 기록을 넘었어요" : "한 번 더 도전해 보세요");
   $("#rScore").textContent=G.score.toLocaleString();
-  $("#rLevel").textContent=G.level;
+  $("#rLevel").textContent = off ? rk.n : G.level;
+  $("#rLevel").style.fontSize = off ? "15px" : "";
   $("#rBest").textContent=G.best.toLocaleString();
   $("#ovOver").classList.add("on");
   syncHUD();
@@ -675,7 +841,7 @@ function addFloat(x,y,txt,color){ G.floats.push({x,y,txt,color,life:1,max:1.15})
 const held={left:0,right:0,down:0};
 const REPEAT={left:130,right:130,down:60};
 function act(a){
-  if(G.screen!=="play"||G.paused) return;
+  if(bossOn || G.screen!=="play"||G.paused) return;
   if(G.phase!=="falling" && a!=="pause") return;
   switch(a){
     case "left": tryLateral(-1); break;
@@ -690,6 +856,8 @@ function act(a){
 document.addEventListener("keydown", e=>{
   const k=e.key;
   if(["ArrowLeft","ArrowRight","ArrowDown","ArrowUp"," ","Spacebar"].includes(k)) e.preventDefault();
+  if(k==="b"||k==="B"){ e.preventDefault(); toggleBoss(); return; }
+  if(bossOn){ if(k==="Escape"){ e.preventDefault(); toggleBoss(false); } return; }
   if(G.screen!=="play"){ if(k==="Enter" && G.screen==="over"){ $("#btnRetry").click(); } return; }
   if(G.paused){ if(k==="Escape") $("#btnResume").click(); return; }
   if(k==="ArrowLeft"){ held.left=performance.now()+REPEAT.left; act("left"); }
@@ -768,6 +936,7 @@ function resize(){
   if(cv.width!==w||cv.height!==h){ cv.width=w; cv.height=h; }
 }
 window.addEventListener("resize",resize);
+window.addEventListener("resize",()=>{ if(bossOn) fillBossRows(); });
 if(window.ResizeObserver) new ResizeObserver(resize).observe($("#wrap"));
 
 function hexPath(c,x,y,rad,rot=0){
@@ -953,12 +1122,12 @@ function loop(now){
   let dt=(now-last)/1000; last=now;
   if(dt>0.08) dt=0.08;
   try{
-    update(dt);
-    render();
+    if(!bossOn){ update(dt); render(); }
   }catch(err){ console.error(err); }
 }
 
 function update(dt){
+  if(bossOn) return;
   // 반복 입력
   const t=performance.now();
   if(held.left && t>=held.left){ act("left"); held.left=t+REPEAT.left; }
@@ -1019,8 +1188,94 @@ function syncHUD(){
   const sc=$("#hScore");
   const s=G.score.toLocaleString();
   if(sc.textContent!==s) sc.textContent=s;
-  const lv=String(G.level); if($("#hLevel").textContent!==lv) $("#hLevel").textContent=lv;
+  if(isOffice()){
+    const rk=rankOf(G.level);
+    if($("#hLevel").textContent!==rk.n){ $("#hLevel").textContent=rk.n; }
+    $("#hLevel").style.fontSize="14px";
+    const maxed = G.level>=RANKS.length;
+    const pct = maxed ? 100 : Math.round((G.lines%5)/5*100);
+    $("#gaugeFill").style.width = pct+"%";
+    $("#gaugeTxt").textContent = maxed
+      ? "퇴근 게이지 · 칼퇴요정 · 퇴근 준비 완료"
+      : `퇴근 게이지 · ${rankOf(G.level+1).n}까지 ${5-(G.lines%5)}줄`;
+  } else {
+    const lv=String(G.level); if($("#hLevel").textContent!==lv) $("#hLevel").textContent=lv;
+    $("#hLevel").style.fontSize="";
+  }
   const cb="×"+Math.max(1,G.combo); if($("#hCombo").textContent!==cb) $("#hCombo").textContent=cb;
+}
+
+/* ── 테마 적용 ── */
+const MENU_NEON = { kicker:"HEXAGON · 3 AXIS", title:"헥사 테트리스",
+  desc:'사각 격자가 아닌 <b style="color:#a3ff4f">육각 벌집</b> 위에서<br>세 방향 중 <b style="color:#22e6ff">5칸 이상</b>을 이으면 터집니다.' };
+const MENU_OFFICE = { kicker:"OFFICE · 3 AXIS", title:"칼퇴 헥사",
+  desc:'회의는 캔슬, 보고서는 순삭.<br>세 방향 중 <b style="color:#ffb648">5칸 이상</b>을 이으면 <b style="color:#ffd9a0">오늘도 침퇴</b>.' };
+function applyTheme(k, silent){
+  THEME = k==="neon" ? "neon" : "office";
+  store.set("theme", THEME);
+  const off = isOffice();
+  document.body.classList.toggle("office", off);
+  $("#btnTheme").innerHTML = off ? '<span class="ic">💼</span><span class="tx">칼퇴 모드</span>'
+                                 : '<span class="ic">⚡</span><span class="tx">네온 아케이드</span>';
+  $("#btnTheme").title = off ? "네온 아케이드로 바꾸기" : "칼퇴 모드로 바꾸기";
+  $("#brandTitle").textContent = off ? "칼퇴 HEXA" : "HEXA";
+  $("#brandSub").textContent = off ? "CLOCK-OUT HONEYCOMB" : "HONEYCOMB TETRIS";
+  document.title = off ? "칼퇴 헥사 — 직장인 육각 퍼즐" : "헥사 테트리스 — 육각 벌집 블록 퍼즐";
+  titleBefore = document.title;
+  $("#hScoreL").textContent = off ? "업무량" : "SCORE";
+  $("#hLevelL").textContent = off ? "직급" : "LEVEL";
+  $("#hComboL").textContent = off ? "칼퇴 콤보" : "COMBO";
+  const m = off ? MENU_OFFICE : MENU_NEON;
+  $("#menuKicker").textContent = m.kicker;
+  $("#menuTitle").textContent = m.title;
+  $("#menuDesc").innerHTML = m.desc;
+  $("#menuTip").textContent = off ? "📊 버튼(또는 B) = 사장님 몰래 엑셀 위장" : "";
+  $("#helpBoss").style.display = off ? "block" : "none";
+  $("#helpLast").innerHTML = off
+    ? "바닥부터 쌓여 <b>맨 위를 막으면</b> 게임 오버. 직급이 오르면 낙하가 빨라집니다."
+    : "바닥부터 쌓여 <b>맨 위를 막으면</b> 게임 오버. 레벨이 오르면 낙하가 빨라집니다.";
+  $("#rScoreL").textContent = off ? "처리한 업무량" : "SCORE";
+  $("#rLevelL").textContent = off ? "칼퇴 등급" : "LEVEL";
+  $("#rBestL").textContent = off ? "최고 기록" : "BEST";
+  if(!off) toggleBoss(false);
+  if(!silent){ syncHUD(); drawSide(); }
+}
+
+/* ── 보스 키: 엑셀 위장 ── */
+function fillBossRows(){
+  const sheet=$("#bossSheet"), tbl=$("#bossTbl");
+  if(!sheet || !tbl) return;
+  const body=tbl.tBodies[0];
+  sheet.querySelectorAll("tr.filler").forEach(r=>r.remove());
+  const first=body.querySelector("tr");
+  const rh=first ? first.getBoundingClientRect().height : 0;
+  if(!rh || !sheet.clientHeight) return;
+  const need=Math.ceil(sheet.clientHeight/rh)-body.rows.length+1;
+  let n=body.rows.length+1;
+  for(let i=0;i<need;i++){
+    const tr=document.createElement("tr"); tr.className="filler";
+    tr.innerHTML=`<td class="rn">${n+i}</td>`+"<td></td>"+"<td></td>".repeat(6);
+    body.appendChild(tr);
+  }
+}
+function toggleBoss(force){
+  const want = (force===undefined) ? !bossOn : !!force;
+  if(want===bossOn) return;
+  if(want && (!isOffice() || G.screen!=="play" || G.paused || G.phase==="over")) return;
+  bossOn = want;
+  const el=$("#boss"), btn=$("#btnBoss");
+  el.classList.toggle("on", bossOn);
+  el.setAttribute("aria-hidden", bossOn?"false":"true");
+  btn.classList.toggle("on", bossOn);
+  btn.textContent = bossOn ? "🎮" : "📊";
+  btn.title = bossOn ? "게임으로 복귀 (B)" : "엑셀 위장 (B)";
+  if(bossOn){
+    document.title = "2026_Q4_매출실적_최종_v3.xlsx - Excel";
+    requestAnimationFrame(fillBossRows);
+  } else {
+    document.title = titleBefore;
+    last = performance.now();
+  }
 }
 function startGame(){
   G.grid=emptyGrid();
@@ -1051,7 +1306,7 @@ $("#btnStart").onclick=()=>{ SFX.ready(); startGame(); };
 $("#btnRules").onclick=()=>{ $("#ovHelp").classList.add("on"); };
 $("#btnHelp").onclick=()=>{ $("#ovHelp").classList.add("on"); };
 $("#btnHelpClose").onclick=()=>{ $("#ovHelp").classList.remove("on"); };
-$("#btnPause").onclick=()=>{ if(G.screen!=="play") return; G.paused=true; $("#ovPause").classList.add("on"); };
+$("#btnPause").onclick=()=>{ if(G.screen!=="play"||bossOn) return; G.paused=true; $("#ovPause").classList.add("on"); };
 $("#btnResume").onclick=()=>{ G.paused=false; last=performance.now(); $("#ovPause").classList.remove("on"); };
 $("#btnQuit").onclick=()=>{ G.paused=false; showMenu(); };
 $("#btnRetry").onclick=()=>{ startGame(); };
@@ -1064,6 +1319,11 @@ $("#btnSound").onclick=()=>{
 $("#btnSound").textContent=SFX.muted?"🔇":"🔊";
 
 function shareText(){
+  if(isOffice()){
+    const rk=rankOf(G.level);
+    const clock = G.level>=RANKS.length ? "오늘은 칼퇴 성공!" : "오늘도 야근각…";
+    return `💼 칼퇴 헥사 · ${rk.e} ${rk.n} 등급 · 처리한 업무량 ${G.score.toLocaleString()}점 · 콤보 최대 ×${G.maxCombo||1} · ${clock}\n${location.href}`;
+  }
   return `⬡ 헥사 테트리스 · ${G.score.toLocaleString()}점 · LEVEL ${G.level} · 콤보 최대 ${G.maxCombo||1}\n${location.href}`;
 }
 $("#btnCopy").onclick=async()=>{
@@ -1083,7 +1343,16 @@ $("#btnShare").onclick=async()=>{
 };
 
 /* 최대 콤보 기록 */
+$("#btnTheme").onclick=()=>{
+  SFX.ready();
+  applyTheme(isOffice()?"neon":"office");
+  toast(isOffice()?"💼 칼퇴 모드":"⚡ 네온 아케이드");
+};
+$("#btnBossBack").onclick=()=>{ toggleBoss(false); };
+$("#btnBoss").onclick=()=>{ SFX.ready(); toggleBoss(); };
+applyTheme(THEME, true);
 drawSide();
+syncHUD();
 resize();
 requestAnimationFrame(loop);
 })();
