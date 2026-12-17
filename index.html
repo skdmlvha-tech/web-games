@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>무료 웹게임 2종 — 알까기 · 헥사 테트리스</title>
+<meta name="description" content="설치 없이 바로 즐기는 무료 HTML5 미니게임. 손맛 물리 알까기와 육각 벌집 테트리스.">
+<meta name="theme-color" content="#08070c">
+<meta property="og:title" content="무료 웹게임 2종 — 알까기 · 헥사 테트리스">
+<meta property="og:description" content="설치 없이 브라우저에서 바로. 손맛 물리 알까기 & 육각 벌집 테트리스.">
+<meta property="og:image" content="preview-alggagi.png">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23121018'/%3E%3Ccircle cx='24' cy='24' r='10' fill='%23f0b46a'/%3E%3Cpath d='M44 22l12 7v14l-12 7-12-7V29z' fill='none' stroke='%2322e6ff' stroke-width='3'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#08070c; --card:#12111a; --line:rgba(255,255,255,.09);
+    --gold:#f0b46a; --cy:#22e6ff; --dim:#8d8a9c;
+    --font:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,-apple-system,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{font-family:var(--font);background:var(--bg);color:#f2eef8;overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+    background-image:
+      radial-gradient(60% 40% at 15% 0%, rgba(240,180,106,.13), transparent 65%),
+      radial-gradient(55% 45% at 90% 10%, rgba(34,230,255,.11), transparent 65%),
+      radial-gradient(45% 40% at 50% 100%, rgba(255,79,216,.08), transparent 70%);
+    background-attachment:fixed;
+  }
+  .wrap{max-width:1080px;margin:0 auto;padding:28px 20px 60px}
+
+  header{display:flex;align-items:center;gap:14px;margin-bottom:34px;flex-wrap:wrap}
+  .logo{display:flex;align-items:center;gap:10px}
+  .logo .mark{width:34px;height:34px;border-radius:10px;background:linear-gradient(140deg,#f0b46a,#22e6ff);
+    box-shadow:0 0 24px -4px rgba(34,230,255,.6);display:grid;place-items:center;font-size:16px;color:#0b0a0f;font-weight:900}
+  .logo b{font-size:15px;letter-spacing:.14em}
+  header .sp{flex:1}
+  header .free{font-size:11px;letter-spacing:.18em;color:var(--dim);font-weight:800;
+    border:1px solid var(--line);border-radius:99px;padding:7px 13px;white-space:nowrap}
+
+  .hero{margin-bottom:34px;max-width:660px}
+  .hero h1{margin:0 0 12px;font-size:clamp(28px,5.2vw,46px);line-height:1.16;font-weight:900;letter-spacing:-.02em}
+  .hero h1 em{font-style:normal;
+    background:linear-gradient(96deg,#ffd9a8,#f0b46a 40%,#22e6ff 75%,#7ef0c8);
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero p{margin:0;font-size:14.5px;line-height:1.78;color:#a9a4b8}
+  .hero .tags{display:flex;gap:7px;margin-top:16px;flex-wrap:wrap}
+  .hero .tags span{font-size:11px;font-weight:800;letter-spacing:.04em;color:#c9c2da;
+    border:1px solid var(--line);background:rgba(255,255,255,.035);border-radius:99px;padding:6px 12px}
+
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  @media (max-width:760px){ .grid{grid-template-columns:1fr} }
+
+  .card{position:relative;display:flex;flex-direction:column;overflow:hidden;border-radius:20px;
+    border:1px solid var(--line);background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.012));
+    text-decoration:none;color:inherit;transition:transform .22s cubic-bezier(.2,.8,.3,1),border-color .22s,box-shadow .22s}
+  .card:hover{transform:translateY(-4px);border-color:rgba(255,255,255,.2);
+    box-shadow:0 26px 60px -26px rgba(0,0,0,.95),0 0 0 1px rgba(255,255,255,.05)}
+  .card .shot{position:relative;aspect-ratio:5/8;overflow:hidden;background:#0a0910}
+  .card .shot img{width:100%;height:100%;object-fit:cover;object-position:50% 0%;display:block;
+    transition:transform .5s cubic-bezier(.2,.8,.3,1)}
+  .card:hover .shot img{transform:scale(1.035)}
+  .card .shot::after{content:"";position:absolute;inset:0;
+    background:linear-gradient(180deg,transparent 45%,rgba(8,7,12,.72) 92%,#08070c)}
+  .card .badge{position:static;align-self:flex-start;font-size:9.5px;font-weight:900;letter-spacing:.16em;
+    padding:5px 10px;border-radius:99px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12)}
+  .card.a .badge{color:#ffd9a8} .card.b .badge{color:#a8f4ff}
+  .card .body{padding:18px 20px 20px;display:flex;flex-direction:column;flex:1;gap:10px}
+  .card h2{margin:0;font-size:19px;font-weight:900;letter-spacing:-.01em;display:flex;align-items:center;gap:8px}
+  .card p{margin:0;font-size:13px;line-height:1.72;color:#a29db2;flex:1}
+  .card .meta{display:flex;gap:6px;flex-wrap:wrap}
+  .card .meta span{font-size:10.5px;font-weight:800;color:#8f8aa4;border:1px solid var(--line);
+    border-radius:7px;padding:4px 8px;background:rgba(255,255,255,.025)}
+  .card .go{display:flex;align-items:center;justify-content:space-between;margin-top:6px;
+    padding-top:14px;border-top:1px solid var(--line);font-weight:900;font-size:13.5px;letter-spacing:.02em}
+  .card.a .go{color:#ffd9a8} .card.b .go{color:#a8f4ff}
+  .card .go .arrow{transition:transform .22s}
+  .card:hover .go .arrow{transform:translateX(4px)}
+
+  .ad-slot{min-height:90px;margin-top:34px}
+
+  footer{margin-top:26px;padding-top:20px;border-top:1px solid var(--line);
+    display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;font-size:11.5px;color:#6f6a80;line-height:1.7}
+  footer b{color:#9a94ab}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="logo"><div class="mark">▶</div><b>MINI GAME LAB</b></div>
+    <div class="sp"></div>
+    <div class="free">FREE · 설치 없음 · 모바일 지원</div>
+  </header>
+
+  <div class="hero">
+    <h1>잠깐의 시간에,<br><em>손맛 있는 두 게임</em></h1>
+    <p>브라우저에서 바로 실행되는 무료 HTML5 미니게임입니다. 다운로드도, 회원가입도 없습니다.
+       컴퓨터에서는 마우스와 키보드로, 폰에서는 손가락으로 그대로 즐기세요.</p>
+    <div class="tags">
+      <span>#물리엔진</span><span>#육각퍼즐</span><span>#한판승부</span><span>#2인대전</span>
+    </div>
+  </div>
+
+  <div class="grid">
+    <a class="card a" href="alggagi/index.html">
+      <div class="shot">
+        <img src="preview-alggagi.png" alt="물리 알까기 게임 화면">
+      </div>
+      <div class="body">
+        <div class="badge">PHYSICS · 1P / 2P</div>
+        <h2>물리 알까기</h2>
+        <p>나무 바둑판 위에서 돌을 뒤로 끌어당겼다 놓으면, 조준선 그대로 튕겨 나갑니다.
+           상대 돌을 판 밖으로 밀어내는 탄성 물리 대전. 8단계 스테이지와 한 기기 2인 대전.</p>
+        <div class="meta"><span>실시간 탄성 충돌</span><span>8 스테이지</span><span>2인 대전</span><span>효과음</span></div>
+        <div class="go"><span>플레이하기</span><span class="arrow">→</span></div>
+      </div>
+    </a>
+
+    <a class="card b" href="hex-tetris/index.html">
+      <div class="shot">
+        <img src="preview-hex-tetris.png" alt="헥사 테트리스 게임 화면">
+      </div>
+      <div class="body">
+        <div class="badge">HEXAGON · ARCADE</div>
+        <h2>헥사 테트리스</h2>
+        <p>사각 격자가 아닌 육각 벌집 위에서 조각을 끼워 맞춥니다. 가로·좌대각·우대각
+           세 축 중 한 줄이 5칸 이어지면 팡. 고스트·홀드·연쇄 콤보까지 갖춘 신개념 퍼즐.</p>
+        <div class="meta"><span>육각 격자</span><span>3방향 클리어</span><span>홀드</span><span>연쇄 콤보</span></div>
+        <div class="go"><span>플레이하기</span><span class="arrow">→</span></div>
+      </div>
+    </a>
+  </div>
+
+  <!-- 예약된 광고 영역: 애드센스 / 애드핏 코드는 이 안에 붙이면 됩니다 -->
+  <div class="ad-slot" data-ad-slot="bottom" aria-hidden="true"></div>
+
+  <footer>
+    <div>© 2026 Mini Game Lab · 두 게임 모두 무료이며 <b>설치 없이</b> 실행됩니다.</div>
+    <div>문의 · 제안: 게임 화면의 기록 공유 기능을 이용해 주세요.</div>
+  </footer>
+</div>
+</body>
+</html>
