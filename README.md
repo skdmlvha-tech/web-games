@@ -1,17 +1,22 @@
-# 무료 웹게임 2종 (web-games)
+# 무료 웹게임 3종 (web-games)
 
-설치·결제·외부 API 없이 동작하는 **단일 HTML 파일** 게임 2개와 포털 랜딩 페이지입니다.
-모든 그래픽은 Canvas 2D로 절차적으로 그리고, 모든 소리는 Web Audio API로 합성합니다.
+설치·결제·외부 API 없이 동작하는 **단일 HTML 파일** 게임 3개와 포털 랜딩 페이지입니다.
+모든 그래픽은 Canvas 2D로 절차적으로 그리거나 CSS로 구성하고, 모든 소리는 Web Audio API로 합성합니다.
 외부 이미지·폰트·스크립트·CDN 요청이 **0건**이라 오프라인에서도 그대로 동작합니다.
 
 ```
 web-games/
-├─ index.html                  포털(랜딩) 페이지 — 두 게임으로 연결
-├─ alggagi/index.html          게임 1: 물리 알까기 (테마 3종 · 1P 스테이지 8종 / 2P 로컬 대전)
-├─ hex-tetris/index.html       게임 2: 헥사 테트리스 (칼퇴 모드 ↔ 네온 아케이드 · 엑셀 위장)
-├─ preview-alggagi.jpg         실제 플레이 스크린샷 (포털 카드용, 직장인 테마)
-├─ preview-hex-tetris.jpg      실제 플레이 스크린샷 (포털 카드용, 칼퇴 모드)
-└─ README.md                   이 문서
+├─ index.html                      포털(랜딩) 페이지 — 세 게임으로 연결
+├─ alggagi/index.html              게임 1: 물리 알까기 (테마 3종 · 1P 스테이지 8종 / 2P 로컬 대전)
+├─ hex-tetris/index.html           게임 2: 헥사 테트리스 (칼퇴 모드 ↔ 네온 아케이드 · 엑셀 위장)
+├─ night-switchboard/              게임 3: The Night Switchboard (1994 심야 전화 교환대 · 무료 데모 = 1~2일차)
+│  ├─ index.html                   무료 데모 빌드 (Night 1~2 · 테이프 3개 · localStorage 저장)
+│  ├─ preview.jpg                  포털 카드용 실제 플레이 화면 (1600×1000)
+│  ├─ promo.md                     itch.io / Reddit / X / Shorts 영문 홍보 카피
+│  └─ .build/                      소스 + 빌드/테스트 스크립트 (아래 7번)
+├─ preview-alggagi.jpg             실제 플레이 스크린샷 (포털 카드용, 직장인 테마)
+├─ preview-hex-tetris.jpg          실제 플레이 스크린샷 (포털 카드용, 칼퇴 모드)
+└─ README.md                       이 문서
 ```
 
 전체 용량은 약 **360KB** 수준입니다(스크린샷 2장 포함, 이 중 240KB가 이미지). 빌드 과정이 없습니다.
@@ -56,6 +61,8 @@ web-games/
 - 포털: https://skdmlvha-tech.github.io/web-games/
 - 물리 알까기: https://skdmlvha-tech.github.io/web-games/alggagi/
 - 헥사 테트리스: https://skdmlvha-tech.github.io/web-games/hex-tetris/
+- The Night Switchboard (무료 데모): https://skdmlvha-tech.github.io/web-games/night-switchboard/
+  - 풀버전($2.99, 7 Nights · 12 Tapes · 4 Endings): https://skdmlvha.gumroad.com/l/night-switchboard
 
 `main`에 푸시하면 1분 안에 자동 반영됩니다. 아래 2번은 저장소를 새로 만들거나 옮길 때를 위한 절차입니다.
 
@@ -195,3 +202,42 @@ Chromium(Playwright) 실브라우저로 데스크톱 1280×900 / 520×940, 모�
 
 Chrome · Edge · Safari · Firefox 최신 버전, iOS/Android 모바일 브라우저.
 `Canvas 2D`, `Web Audio API`, `ResizeObserver`, Pointer Events 사용.
+
+---
+
+## 7. The Night Switchboard (게임 3)
+
+**1994년 심야 전화 교환대 호러 × 인크리멘털.** 영문 게임. 무료 데모(1~2일차)는 이 저장소에서, 풀버전(7 Nights · 12 Tapes · 4 Endings)은 Gumroad $2.99.
+
+### 구조
+| 파일 | 내용 |
+|---|---|
+| `night-switchboard/index.html` | 무료 데모 빌드 (단일 파일, 93 KB) |
+| `night-switchboard/.build/src/` | 소스: `styles.css` `body.html` `story.js`(대사·테이프·엔딩) `game.js`(엔진) `shell.html` |
+| `night-switchboard/.build/build.py` | 데모·풀버전 **동시 빌드** (같은 소스, `__CONFIG__.demo` 플래그만 다름) |
+| `night-switchboard/.build/shots/` | Playwright 테스트·캡처·이미지 생성 스크립트와 결과 |
+| `night-switchboard/promo.md` | itch.io / Reddit / X / Shorts 홍보 카피(영문) |
+
+### 빌드
+```bash
+cd night-switchboard/.build
+python3 build.py     # 데모 → web-games/night-switchboard/index.html
+                     # 풀버전 → gumroad/product-04-night-switchboard/full-build/index.html
+```
+구매 링크는 `night-switchboard/.build/buy-url.txt` 한 줄로 관리합니다(빌드 시 데모에 주입).
+
+### 테스트 (실브라우저)
+```bash
+python3 shots/test_demo.py     # 데모: 콜 연결·업그레이드·테이프·야간 전환·모바일
+python3 shots/test_full.py     # 풀버전: 7일차 자동 플레이 → 진엔딩 → NG+
+python3 shots/test_zip.py      # 판매 zip을 file:// 로 실행 (서버·네트워크 없이)
+python3 shots/test_portal.py   # 포털 카드 3개·이미지·링크
+```
+`?debug=1`로 열면 `window.__ns`(테스트용 상태 주입 API)가 열립니다. 일반 플레이에는 노출되지 않습니다.
+
+### 게임 규칙 요약
+- **호박색 콜** = 사람. 무료 회선에 연결하면 통화가 끝날 때 수익. 이익으로 회선·증폭기·야간 오퍼레이터·라디오/TV 광고 구매.
+- **붉은 콜** = 번호 없는 회선. static을 주고 dread를 올림. dread 100% → 정전(보드 다운).
+- static으로 **테이프 12개** 해독(전임 교환원 Mara Vance의 기록). 해독할 때마다 호박색 수익 +2%.
+- **7일차 3시 33분** 최종 선택 → 엔딩 4종. 진엔딩은 테이프 12개 + 스토리 콜에서 그녀를 2번 이상 믿었을 때만 열림.
+- NG+ 는 업그레이드·테이프 유지, 할당량 ×1.55. Endless Shift는 엔딩 후 무한 연장.

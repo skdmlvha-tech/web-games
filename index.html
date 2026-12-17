@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>무료 웹게임 2종 — 알까기 · 헥사 테트리스</title>
-<meta name="description" content="설치 없이 바로 즐기는 무료 HTML5 미니게임. 팀장님 vs 신입사원 직장인 테마 물리 알까기와 칼퇴 모드 육각 벌집 테트리스.">
+<title>무료 웹게임 3종 — 알까기 · 헥사 테트리스 · 심야 교환대</title>
+<meta name="description" content="설치 없이 바로 즐기는 무료 HTML5 미니게임. 팀장님 vs 신입사원 물리 알까기, 칼퇴 모드 육각 테트리스, 그리고 1994년 심야 전화 교환대 호러 《The Night Switchboard》 무료 데모.">
 <meta name="theme-color" content="#08070c">
-<meta property="og:title" content="무료 웹게임 2종 — 알까기 · 헥사 테트리스">
-<meta property="og:description" content="설치 없이 브라우저에서 바로. 팀장님을 날리는 물리 알까기 & 사장님 몰래 하는 칼퇴 테트리스.">
+<meta property="og:title" content="무료 웹게임 3종 — 알까기 · 헥사 테트리스 · 심야 교환대">
+<meta property="og:description" content="설치 없이 브라우저에서 바로. 팀장님을 날리는 물리 알까기, 사장님 몰래 하는 칼퇴 테트리스, 3시 33분에 걸려오는 전화.">
 <meta property="og:image" content="preview-alggagi.jpg">
 <meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23121018'/%3E%3Ccircle cx='24' cy='24' r='10' fill='%23f0b46a'/%3E%3Cpath d='M44 22l12 7v14l-12 7-12-7V29z' fill='none' stroke='%2322e6ff' stroke-width='3'/%3E%3C/svg%3E">
@@ -77,6 +77,23 @@
   .card .go .arrow{transition:transform .22s}
   .card:hover .go .arrow{transform:translateX(4px)}
 
+  /* feature card (landscape) */
+  .grid .card.feature{grid-column:1/-1;flex-direction:row;align-items:stretch}
+  .card.feature .shot{aspect-ratio:auto;flex:1.25;min-height:290px;border-right:1px solid var(--line)}
+  .card.feature .shot img{object-position:50% 18%}
+  .card.feature .shot::after{background:linear-gradient(90deg,transparent 55%,rgba(8,7,12,.55) 100%)}
+  .card.feature .body{flex:1;padding:26px 28px;justify-content:center;gap:12px;max-width:520px}
+  .card.feature h2{font-size:23px}
+  .card.feature p{flex:0}
+  .card.c .badge{color:#ff9d8a;border-color:rgba(255,120,100,.3);background:rgba(255,90,70,.07)}
+  .card.c .go{color:#ffc08a}
+  .card.c .price{font-size:11px;color:#8f8aa4;letter-spacing:.02em}
+  @media (max-width:860px){
+    .grid .card.feature{flex-direction:column}
+    .card.feature .shot{min-height:0;aspect-ratio:16/10;border-right:0;border-bottom:1px solid var(--line)}
+    .card.feature .body{max-width:none;padding:18px 20px 20px}
+  }
+
   .ad-slot{min-height:90px;margin-top:34px}
 
   footer{margin-top:26px;padding-top:20px;border-top:1px solid var(--line);
@@ -94,11 +111,11 @@
   </header>
 
   <div class="hero">
-    <h1>잠깐의 시간에,<br><em>손맛 있는 두 게임</em></h1>
+    <h1>잠깐의 시간에,<br><em>손맛 있는 세 게임</em></h1>
     <p>브라우저에서 바로 실행되는 무료 HTML5 미니게임입니다. 다운로드도, 회원가입도 없습니다.
        컴퓨터에서는 마우스와 키보드로, 폰에서는 손가락으로 그대로 즐기세요.</p>
     <div class="tags">
-      <span>#물리엔진</span><span>#육각퍼즐</span><span>#한판승부</span><span>#2인대전</span><span>#직장인테마</span><span>#칼퇴</span>
+      <span>#물리엔진</span><span>#육각퍼즐</span><span>#한판승부</span><span>#2인대전</span><span>#직장인테마</span><span>#칼퇴</span><span>#심야호러</span>
     </div>
   </div>
 
@@ -132,13 +149,30 @@
         <div class="go"><span>플레이하기</span><span class="arrow">→</span></div>
       </div>
     </a>
+
+    <a class="card c feature" href="night-switchboard/index.html">
+      <div class="shot">
+        <img src="night-switchboard/preview.jpg" alt="The Night Switchboard — 1994년 심야 전화 교환대 게임 화면">
+      </div>
+      <div class="body">
+        <div class="badge">HORROR · INCREMENTAL · 1994</div>
+        <h2>The Night Switchboard</h2>
+        <p>1994년, 아직 손으로 전화를 연결하던 심야 교환대. 호박색 램프는 사람이고, 붉은 램프에는
+           번호가 없습니다. 1986년에 사라진 전임 교환원이 남긴 테이프 12개, 그리고 “3시 33분 이후에는
+           그녀에게 응답하지 마라”는 메모 한 장.<br>
+           <b>무료 데모</b>는 1~2일차 밤과 테이프 3개까지 플레이할 수 있습니다.</p>
+        <div class="meta"><span>영문</span><span>2 Nights 무료</span><span>테이프 12개 수집</span><span>엔딩 4종</span><span>합성 오디오</span></div>
+        <div class="go"><span>데모 플레이하기</span><span class="arrow">→</span></div>
+        <div class="price">풀버전(7 Nights · 4 Endings) $2.99 — 데모 마지막 화면에서 구매</div>
+      </div>
+    </a>
   </div>
 
   <!-- 예약된 광고 영역: 애드센스 / 애드핏 코드는 이 안에 붙이면 됩니다 -->
   <div class="ad-slot" data-ad-slot="bottom" aria-hidden="true"></div>
 
   <footer>
-    <div>© 2026 Mini Game Lab · 두 게임 모두 무료이며 <b>설치 없이</b> 실행됩니다.</div>
+    <div>© 2026 Mini Game Lab · 모든 게임이 무료이며 <b>설치 없이</b> 실행됩니다. (심야 교환대는 1~2일차 무료 데모)</div>
     <div>문의 · 제안: 게임 화면의 기록 공유 기능을 이용해 주세요.</div>
   </footer>
 </div>
