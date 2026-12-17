@@ -145,6 +145,24 @@
   body.office .iconbtn.bossbtn.on{background:rgba(255,182,72,.3);border-color:rgba(255,182,72,.85);color:#fff}
   body.office .brand h1{background:linear-gradient(90deg,#ffd9a0,#ffb648 60%,#ffe9b8);
     -webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 0 12px rgba(255,182,72,.4))}
+  /* 칼퇴 모드 색감(사무실 톤) */
+  body.office::before{
+    background:
+      radial-gradient(60% 40% at 50% 0%, rgba(255,182,72,.13), transparent 70%),
+      radial-gradient(55% 40% at 85% 100%, rgba(255,122,60,.07), transparent 70%),
+      radial-gradient(45% 35% at 10% 75%, rgba(255,224,160,.06), transparent 70%);
+  }
+  body.office .wrap{box-shadow:0 0 0 1px rgba(255,182,72,.2), 0 26px 60px -24px rgba(0,0,0,.95),
+                   inset 0 0 60px -20px rgba(255,182,72,.22)}
+  body.office .stat::after{background:linear-gradient(90deg,transparent,rgba(255,182,72,.6),transparent)}
+  body.office .stat b{color:#fff2de;text-shadow:0 0 14px rgba(255,182,72,.42)}
+  body.office .ov h2{background:linear-gradient(180deg,#fff7ea,#ffc46b);-webkit-background-clip:text;background-clip:text;
+    filter:drop-shadow(0 0 20px rgba(255,182,72,.35))}
+  body.office .btn.primary{color:#2a1703;background:linear-gradient(180deg,#ffdca8,#f2ab3e);
+    box-shadow:0 10px 28px -10px rgba(255,175,60,.85), inset 0 1px 0 rgba(255,255,255,.6)}
+  body.office .key:active,body.office .key.press{background:linear-gradient(180deg,rgba(255,182,72,.32),rgba(255,182,72,.12));
+    border-color:rgba(255,182,72,.7)}
+  body.office .toast{border-color:rgba(255,182,72,.45);box-shadow:0 0 30px -8px rgba(255,182,72,.6)}
   @media (max-width:640px){ .brand span{display:none} }
   @media (max-width:480px){ .themebtn .tx{display:none} .themebtn{padding:0 8px} }
 
@@ -952,7 +970,7 @@ function drawCellShell(q,r){
   const p=cellXY(q,r);
   hexPath(ctx,p.x,p.y,S*0.94);
   ctx.fillStyle="rgba(10,18,36,.62)"; ctx.fill();
-  ctx.strokeStyle="rgba(96,170,255,.13)"; ctx.lineWidth=1.2; ctx.stroke();
+  ctx.strokeStyle= isOffice()? "rgba(255,196,120,.16)" : "rgba(96,170,255,.13)"; ctx.lineWidth=1.2; ctx.stroke();
 }
 function drawFilled(q,r,ci,alpha=1,scale=1,glow=true){
   const p=cellXY(q,r);
@@ -975,7 +993,7 @@ function drawBoard(){
   if(!G.grid) G.grid=emptyGrid();
   // 배경
   const bg=ctx.createRadialGradient(VW/2,VH*0.35,40,VW/2,VH*0.55,VW*0.95);
-  bg.addColorStop(0,"#0b1226"); bg.addColorStop(1,"#04050b");
+  bg.addColorStop(0, isOffice()? "#161a14" : "#0b1226"); bg.addColorStop(1, isOffice()? "#08080a" : "#04050b");
   ctx.fillStyle=bg; ctx.fillRect(0,0,VW,VH);
 
   // 웰 프레임
@@ -987,8 +1005,8 @@ function drawBoard(){
   ctx.arcTo(fx+fw,fy+fh,fx,fy+fh,rr); ctx.arcTo(fx,fy+fh,fx,fy,rr); ctx.arcTo(fx,fy,fx+fw,fy,rr);
   ctx.closePath();
   ctx.fillStyle="rgba(8,14,30,.85)"; ctx.fill();
-  ctx.strokeStyle="rgba(34,230,255,.28)"; ctx.lineWidth=1.6;
-  ctx.shadowColor="rgba(34,230,255,.55)"; ctx.shadowBlur=22; ctx.stroke();
+  ctx.strokeStyle= isOffice()? "rgba(255,182,72,.30)" : "rgba(34,230,255,.28)"; ctx.lineWidth=1.6;
+  ctx.shadowColor= isOffice()? "rgba(255,182,72,.5)" : "rgba(34,230,255,.55)"; ctx.shadowBlur=22; ctx.stroke();
   ctx.restore();
 
   // 빈 칸
