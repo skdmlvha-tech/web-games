@@ -91,14 +91,16 @@ button{font-family:inherit;color:inherit;background:none;border:none;cursor:poin
 @media (max-width:760px){
   .board{grid-template-columns:1fr;gap:10px;min-height:0}
   .app{padding:10px 10px 26px}
-  .hdr{padding:8px 10px;gap:8px}
-  .brand b{font-size:11px;letter-spacing:.16em}
-  .brand span{font-size:8.5px;letter-spacing:.12em}
+  .hdr{padding:8px 10px;gap:8px;flex-wrap:wrap}
+  .hdr-stats{width:100%;justify-content:flex-end;gap:6px;margin-left:0}
+  .brand{min-width:0;flex:1 1 100%}
+  .brand b{font-size:11px;letter-spacing:.14em}
+  .brand span{font-size:8.5px;letter-spacing:.1em}
   .brand .logo{flex:0 0 30px;width:30px;height:30px}
-  .stat{padding:4px 7px;min-width:58px}
+  .stat{padding:4px 8px;min-width:56px}
   .stat b{font-size:12px}
   .panel{min-height:auto}
-  .term{height:150px;flex:none}
+  .term{height:170px;flex:none}
   .queue{flex:none;max-height:240px}
 }
 .panel{border:1px solid var(--edge);border-radius:10px;overflow:hidden;display:flex;flex-direction:column;
@@ -1208,58 +1210,125 @@ const ENDINGS = {
   }
 
   /* ---------------- RENDER ---------------- */
-  function renderJacks() {
+  var jackEls = [];
+  var jackBuilt = -1;
+
+  function buildJacks(force) {
     var wrap = $('#jacks');
-    var cap = capacity(), total = 3 + S.U.lines;
-    var html = '';
+    var total = 3 + S.U.lines;
+    if (!force && jackBuilt === total && jackEls.length) return;
+    jackBuilt = total;
+    wrap.innerHTML = '';
+    jackEls = [];
     for (var i = 0; i < total; i++) {
-      var held = rt.held && i === total - 1;
-      var c = rt.lines[i];
-      var cls = 'jack ' + (c && c.kind === 'red' ? 'red on' : c ? 'on' : 'idle');
-      html += '<div class="' + cls + '" data-jack="' + i + '">' +
-        '<div class="lamp"></div><div class="hole"></div>' +
-        '<div class="nm">L' + (i + 1) + '</div>' +
-        '<div class="st">' + (held ? 'HOLD' : c ? (c.kind === 'amber' ? c.num.slice(-4) : c.num.replace('0-', 'O-')) : (i < cap ? 'IDLE' : 'OUT')) + '</div>' +
-        (c ? '<div class="bar"><i style="width:' + Math.round(c.prog * 100) + '%"></i></div>' : '') +
-        '</div>';
+      var el = document.createElement('div');
+      el.className = 'jack idle';
+      el.setAttribute('data-jack', i);
+      el.innerHTML = '<div class="lamp"></div><div class="hole"></div>' +
+        '<div class="nm">L' + (i + 1) + '</div><div class="st">IDLE</div><div class="bar"><i></i></div>';
+      (function (idx, node) {
+        node.addEventListener('click', function () {
+          var c = rt.lines[idx];
+          if (c) cutCall(c);
+        });
+      })(i, el);
+      wrap.appendChild(el);
+      jackEls.push(el);
     }
     if (total < 8) {
-      html += '<div class="jack locked" style="aspect-ratio:auto;justify-content:center"><div class="nm">+' + (8 - total) + '</div><div class="st">PAIRS<br>LOCKED</div></div>';
+      var locked = document.createElement('div');
+      locked.className = 'jack locked';
+      locked.style.aspectRatio = 'auto';
+      locked.style.justifyContent = 'center';
+      locked.innerHTML = '<div class="nm">+' + (8 - total) + '</div><div class="st">PAIRS<br>LOCKED</div>';
+      wrap.appendChild(locked);
     }
-    wrap.innerHTML = html;
-    $('#lineCount').textContent = cap + ' / ' + total + ' LINES' + (rt.held ? ' · 1 ON HOLD' : '');
-    wrap.querySelectorAll('[data-jack]').forEach(function (el) {
-      el.addEventListener('click', function () {
-        var i = +el.getAttribute('data-jack');
-        var c = rt.lines[i];
-        if (c) cutCall(c);
-      });
+  }
+
+  function updateJacks() {
+    var cap = capacity();
+    for (var i = 0; i < jackEls.length; i++) {
+      var el = jackEls[i];
+      var c = rt.lines[i];
+      var held = rt.held && i === jackEls.length - 1;
+      var cls = 'jack ' + (c && c.kind === 'red' ? 'red on' : c ? 'on' : 'idle');
+      if (el.className !== cls) el.className = cls;
+      var st = held ? 'HOLD' : c ? (c.kind === 'amber' ? c.num.slice(-4) : c.num.replace('0-', 'O-')) : (i < cap ? 'IDLE' : 'OUT');
+      var stEl = el.lastChild.previousSibling;
+      if (stEl && stEl.textContent !== st) stEl.textContent = st;
+      var bar = el.lastChild.firstChild;
+      if (c) {
+        bar.style.width = Math.round(c.prog * 100) + '%';
+      } else if (bar.style.width !== '0%') {
+        bar.style.width = '0%';
+      }
+    }
+    var lc = $('#lineCount');
+    var txt = cap + ' / ' + (3 + S.U.lines) + ' LINES' + (rt.held ? ' · 1 ON HOLD' : '');
+    if (lc.textContent !== txt) lc.textContent = txt;
+  }
+
+  function renderJacks() { buildJacks(); updateJacks(); }
+
+  /* Call cards are updated in place: a card the player is tapping must never
+     be destroyed by another call arriving. */
+  var callEls = {};
+  var queueEl = null;
+
+  function callCard(c) {
+    var el = document.createElement('button');
+    el.className = 'call ' + (c.kind === 'red' ? 'red' : 'amber') + (c.story ? ' urgent' : '');
+    el.setAttribute('data-call', c.id);
+    el.innerHTML = '<span class="cl"></span>' +
+      '<span><span class="cn"></span><span class="ct"></span></span>' +
+      '<span class="cl-tt">' + (c.kind === 'amber' ? 'PICK UP' : 'ANSWER') + '</span>';
+    el.querySelector('.cn').textContent = c.num;
+    el.querySelector('.ct').textContent = c.tag;
+    el.addEventListener('click', function () {
+      if (c.state === 'ring') patch(c);
     });
+    return el;
   }
 
   function renderQueue() {
-    var q = $('#queue');
+    var q = queueEl || (queueEl = $('#queue'));
     var list = rt.calls.slice().sort(function (a, b) { return a.born - b.born; });
+    var seen = {};
     if (!list.length) {
-      q.innerHTML = '<div class="empty">NO CALLS ON THE BOARD<br>' + (rt.held ? 'one jack is on hold' : 'the lamps are dark') + '</div>';
+      if (q.firstChild && !q.firstChild.classList.contains('empty')) {
+        q.innerHTML = '';
+      }
+      if (!q.firstChild) {
+        q.innerHTML = '<div class="empty">NO CALLS ON THE BOARD<br>' + (rt.held ? 'one jack is on hold' : 'the lamps are dark') + '</div>';
+      }
+      var old = Object.keys(callEls);
+      old.forEach(function (id) {
+        var e = callEls[id];
+        if (e && e.parentNode) e.parentNode.removeChild(e);
+        delete callEls[id];
+      });
     } else {
-      q.innerHTML = list.map(function (c) {
-        return '<button class="call ' + (c.kind === 'red' ? 'red' : 'amber') + (c.story ? ' urgent' : '') + '" data-call="' + c.id + '">' +
-          '<span class="cl"></span>' +
-          '<span><span class="cn">' + esc(c.num) + '</span><span class="ct">' + esc(c.tag) + '</span></span>' +
-          '<span class="cl-tt">' + (c.kind === 'amber' ? 'PICK UP' : 'ANSWER') + '</span>' +
-          '</button>';
-      }).join('');
-      q.querySelectorAll('[data-call]').forEach(function (el) {
-        el.addEventListener('click', function () {
-          var id = +el.getAttribute('data-call');
-          var c = rt.calls.filter(function (x) { return x.id === id; })[0];
-          if (c) patch(c);
-        });
+      var empty = q.querySelector('.empty');
+      if (empty) empty.parentNode.removeChild(empty);
+      list.forEach(function (c) {
+        seen[c.id] = 1;
+        var el = callEls[c.id];
+        if (!el) {
+          el = callEls[c.id] = callCard(c);
+          q.appendChild(el);
+        }
+      });
+      Object.keys(callEls).forEach(function (id) {
+        if (seen[id]) return;
+        var e = callEls[id];
+        if (e && e.parentNode) e.parentNode.removeChild(e);
+        delete callEls[id];
       });
     }
     var n = list.length;
-    $('#queueCount').textContent = n ? n + ' WAITING' : 'NO CALLS';
+    var cnt = $('#queueCount');
+    var ct = n ? n + ' WAITING' : 'NO CALLS';
+    if (cnt.textContent !== ct) cnt.textContent = ct;
   }
 
   function renderUpgrades(force) {
@@ -1298,7 +1367,7 @@ const ENDINGS = {
     Audio2.relay(0.3); Audio2.blip(660, 0.09, 'square', 0.05);
     toast(u.name + ' · LV ' + S.U[id], 'good');
     print('ORDERED · ' + u.name + ' LV ' + S.U[id] + ' · -' + money(cost), 'amber');
-    if (id === 'lines') renderJacks();
+    if (id === 'lines') { buildJacks(true); renderJacks(); }
     renderUpgrades(); renderStats(); save();
   }
 
@@ -1513,15 +1582,9 @@ const ENDINGS = {
     if (rt.frames == null) rt.frames = 0;
     if (++rt.frames % 4 === 0) {
       renderUpgrades(); renderTapes();
+      updateJacks();
       vu(!!rt.lines[0], $('#vu1'));
       vu(!!rt.lines[1] || !!rt.lines[2], $('#vu2'));
-      // jack progress bars
-      $$('#jacks .jack').forEach(function (el) {
-        var i = +el.getAttribute('data-jack');
-        var c = rt.lines[i];
-        var bar = el.querySelector('.bar i');
-        if (c && bar) bar.style.width = Math.round(c.prog * 100) + '%';
-      });
     }
     Audio2.tick(S.dread, rt.lines.some(function (l) { return !!l; }) ? 1 : 0);
     if (now - rt.lastSave > 4000) { rt.lastSave = now; save(); }
@@ -1558,6 +1621,7 @@ const ENDINGS = {
     rt.nextSpawn = 900;
     S.started = true;
     rt.running = true; rt.paused = false;
+    buildJacks(true);
     renderJacks(); renderQueue();
     print('=== STATION 7 · NIGHT ' + night + ' · SHIFT OPEN ===', 'sys');
     (LOG_SEEDS[clamp(night, 1, 7) - 1] || []).forEach(function (l) { print(l, 'sys'); });
