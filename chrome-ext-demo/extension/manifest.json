@@ -1,0 +1,18 @@
+{
+  "manifest_version": 3,
+  "name": "표 도우미 — 업무용 표 추출",
+  "version": "1.0.0",
+  "description": "보고 있는 페이지의 표를 CSV로 저장하거나 표 그대로 복사합니다. 허용된 페이지에서 동작합니다.",
+  "permissions": ["activeTab", "scripting", "clipboardWrite"],
+  "action": {
+    "default_title": "표 도우미",
+    "default_popup": "popup.html"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

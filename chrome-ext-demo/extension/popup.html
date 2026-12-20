@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<style>
+  body{margin:0;width:340px;font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;font-size:12.5px;color:#15212e}
+  header{display:flex;align-items:center;gap:8px;padding:12px 14px;background:#111c2b;color:#fff}
+  header b{font-size:13px}
+  main{padding:14px}
+  .box{background:#f3f6fb;border:1px solid #e1e8f2;border-radius:10px;padding:10px 12px;margin-bottom:10px;color:#4a5b6c;line-height:1.5}
+  .box b{color:#15212e}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px;margin-bottom:10px}
+  label{display:flex;gap:6px;align-items:center}
+  .acts{display:flex;gap:8px}
+  button{flex:1;padding:10px 8px;border-radius:9px;border:1px solid #d7dee8;background:#fff;font-weight:700;cursor:pointer}
+  button.pri{background:#2f5bea;border-color:#2f5bea;color:#fff}
+  #status{margin-top:10px;font-size:11.5px;color:#7c8b9a;min-height:16px}
+  #status.ok{color:#12805c;font-weight:700}
+  .note{margin-top:8px;font-size:10px;color:#9aa8b7;line-height:1.5}
+</style>
+</head>
+<body>
+<header>⊞ <b>표 도우미</b></header>
+<main>
+  <div class="box" id="found">현재 탭의 표를 찾는 중…</div>
+  <div class="cols" id="cols"></div>
+  <div class="acts">
+    <button class="pri" id="csv">CSV로 저장</button>
+    <button id="copy">표로 복사</button>
+  </div>
+  <div id="status">항목을 고르고 저장할 형식을 누르세요</div>
+  <div class="note">허용된 페이지만 · 보고 있는 화면의 표만 · 자동 대량 수집 없음</div>
+</main>
+<script src="popup.js"></script>
+</body>
+</html>
