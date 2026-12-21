@@ -652,7 +652,7 @@ const sphere = (r, mat, x, y, z, seg = 18) => { const m = new THREE.Mesh(new THR
 /* ---------------- glow sprites ---------------- */
 const glowItems = [];
 function isAttached(o) { let p = o; while (p.parent) p = p.parent; return p === scene; }
-function pruneGlows() { for (let i = glowItems.length - 1; i >= 0; i--) if (!isAttached(glowItems[i].sprite)) glowItems.splice(i, 1); }
+function pruneGlows() { for (let i = glowItems.length - 1; i >= 0; i--) { const g = glowItems[i]; if (!isAttached(g.sprite)) { if (g.sprite.material) g.sprite.material.dispose(); glowItems.splice(i, 1); } } }
 function addGlow(parent, x, y, z, color, size, base = 0.8, phase = Math.random() * TAU, speed = 1.8) {
   const mat = new THREE.SpriteMaterial({ map: glowTex, color, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, fog: false });
   const sp = new THREE.Sprite(mat); sp.position.set(x, y, z); sp.scale.setScalar(size); sp.renderOrder = 6;
@@ -785,10 +785,17 @@ function surfaceRadiusAt(t, dims = treeDims) {
   return best || radiusAt(t, dims.type, dims.h);
 }
 
+function disposeNode(o) {
+  if (o.geometry) o.geometry.dispose();
+  if (o.material) {
+    const ms = Array.isArray(o.material) ? o.material : [o.material];
+    for (const m of ms) { if (m && !m.userData.keep && m.dispose) m.dispose(); }
+  }
+}
 function clearGroup(g) {
   while (g.children.length) {
     const c = g.children[0]; g.remove(c);
-    c.traverse(o => { if (o.geometry) o.geometry.dispose(); });
+    c.traverse(disposeNode);
   }
 }
 
@@ -1569,7 +1576,7 @@ function removeOrnament(id) {
   const i = ornaments.findIndex(o => o.id === id); if (i < 0) return;
   const o = ornaments[i];
   ornamentRoot.remove(o.obj);
-  o.obj.traverse(c => { if (c.geometry) c.geometry.dispose(); });
+  o.obj.traverse(disposeNode);
   ornaments.splice(i, 1);
   state.ornaments = state.ornaments.filter(r => r.id !== id);
   pruneGlows();
@@ -1577,7 +1584,7 @@ function removeOrnament(id) {
 function rebuildOrnaments() {
   while (ornamentRoot.children.length) {
     const c = ornamentRoot.children[0]; ornamentRoot.remove(c);
-    c.traverse(o => { if (o.geometry) o.geometry.dispose(); });
+    c.traverse(disposeNode);
   }
   pruneGlows();
   glitterMats = [];
@@ -2176,7 +2183,7 @@ $('#btnReset2').addEventListener('click', resetAll);
 /* =====================================================================
    frame loop
    ===================================================================== */
-let nightT = 0, nightTarget = 0, animTime = 0;
+let nightT = 0, nightTarget = 0, animTime = 0, paused = false;
 
 function applyNightVisual(k, t) {
   hemi.intensity = lerp(1.12, 0.1, k);
@@ -2218,6 +2225,7 @@ function rebuildAll() {
 
 function animate() {
   requestAnimationFrame(animate);
+  if (paused) { clock.getDelta(); return; }
   const dt = Math.min(clock.getDelta(), 0.05);
   animTime = clock.elapsedTime;
 
@@ -2278,6 +2286,7 @@ window.__LUX = {
   },
   cameraInfo() { return { z: camera.position.z, x: camera.position.x, aspect: camera.aspect }; },
   contextLost() { try { return renderer.getContext().isContextLost(); } catch (e) { return null; } },
+  pause() { paused = true; }, resume() { paused = false; clock.getDelta(); },
   ready: true
 };
 
